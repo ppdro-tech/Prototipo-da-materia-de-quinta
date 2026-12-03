@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protótipo IHC N2 — Inscrição em Oficinas Acadêmicas (FASEC)</title>
+  <style>
+    :root {
+      --bg-canvas: #E2E8F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #F1F5F9;
+      --border-default: #CBD5E1;
+      --border-strong: #94A3B8;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --brand-primary: #1D4ED8;
+      --brand-primary-hover: #1E40AF;
+      --brand-primary-soft: #EFF6FF;
+      --brand-primary-border: #BFDBFE;
+      --success-text: #166534;
+      --success-bg: #F0FDF4;
+      --success-border: #86EFAC;
+      --danger-text: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FCA5A5;
+      --warning-text: #92400E;
+      --warning-bg: #FFFBEB;
+      --warning-border: #FCD34D;
+      --neutral-badge-text: #334155;
+      --neutral-badge-bg: #E2E8F0;
+      --focus-ring: #1D4ED8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.10);
+      --shadow-device: 0 18px 42px rgba(15, 23, 42, 0.18);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -100px;
+      z-index: 9999;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .skip-link:focus {
+      top: 12px;
+      outline: 3px solid #0F172A;
+      outline-offset: 2px;
+    }
+
+    /* Focus styles (WCAG 2.4.7 & 2.4.11) */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Prototype control bar */
+    .proto-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0F172A;
+      color: #F8FAFC;
+      border-bottom: 1px solid #334155;
+      padding: 10px 16px;
+    }
+
+    .proto-toolbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .proto-tag {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .segmented-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .segmented-btn[aria-pressed="true"] {
+      background: #1D4ED8;
+      color: #FFFFFF;
+    }
+
+    .toolbar-btn {
+      appearance: none;
+      border: 1px solid #475569;
+      background: #1E293B;
+      color: #F8FAFC;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .toolbar-btn:hover {
+      background: #334155;
+    }
+
+    .toolbar-btn:focus-visible,
+    .segmented-btn:focus-visible {
+      outline: 3px solid #93C5FD;
+      outline-offset: 2px;
+    }
+
+    /* Comparison drawer */
+    .diff-panel {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-bottom: 1px solid #334155;
+      padding: 14px 16px;
+    }
+    .diff-panel[hidden] {
+      display: none;
+    }
+    .diff-panel-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .diff-card {
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.86rem;
+    }
+    .diff-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      color: #93C5FD;
+    }
+    .diff-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #E2E8F0;
+    }
+    .diff-card li + li {
+      margin-top: 4px;
+    }
+
+    /* Stage / viewport simulator */
+    .stage {
+      padding: 20px 16px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 64px);
+    }
+
+    .device-frame {
+      background: var(--bg-surface);
+      width: 100%;
+      transition: width 0.2s ease, border-radius 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    /* Mobile mode (390px) */
+    .stage[data-viewport="mobile"] .device-frame {
+      width: 390px;
+      max-width: 100%;
+      min-height: 844px;
+      border-radius: 26px;
+      border: 8px solid #1E293B;
+      box-shadow: var(--shadow-device);
+    }
+
+    /* Desktop mode (1440px) */
+    .stage[data-viewport="desktop"] .device-frame {
+      width: 100%;
+      max-width: 1440px;
+      min-height: 820px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* App Shell */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 14px 18px;
+    }
+
+    .stage[data-viewport="desktop"] .app-header {
+      padding: 18px 36px;
+    }
+
+    .app-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .institution-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .institution-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .institution-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .demo-banner {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-bottom: 1px solid var(--warning-border);
+      padding: 8px 18px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage[data-viewport="desktop"] .demo-banner {
+      padding: 8px 36px;
+    }
+
+    /* Stepper (V2 only) */
+    .stepper {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      padding: 10px 18px;
+    }
+    .stage[data-viewport="desktop"] .stepper {
+      padding: 12px 36px;
+    }
+    .stepper-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .stepper-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stepper-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: var(--text-secondary);
+    }
+    .stepper-item.is-active {
+      color: var(--brand-primary);
+    }
+    .stepper-item.is-active .stepper-num {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+    .stepper-item.is-done {
+      color: var(--success-text);
+    }
+    .stepper-item.is-done .stepper-num {
+      background: var(--success-bg);
+      border-color: var(--success-text);
+      color: var(--success-text);
+    }
+
+    /* Main content area */
+    .app-main {
+      padding: 20px 18px 32px;
+      background: var(--bg-subtle);
+      min-height: 680px;
+    }
+
+    .stage[data-viewport="desktop"] .app-main {
+      padding: 28px 36px 44px;
+    }
+
+    .container-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Typography */
+    h1.screen-title {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+    .stage[data-viewport="desktop"] h1.screen-title {
+      font-size: 1.65rem;
+    }
+    .screen-lead {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Filter & search bar */
+    .filters-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .stage[data-viewport="desktop"] .filters-bar {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 18px;
+    }
+
+    .search-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .required-mark {
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+
+    .optional-mark {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.82rem;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .text-input:focus {
+      border-color: var(--brand-primary);
+    }
+
+    .text-input[aria-invalid="true"] {
+      border-color: var(--danger-text);
+      background-color: var(--danger-bg);
+    }
+
+    .shift-filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-chip:hover {
+      background: var(--bg-muted);
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    /* Workshop cards grid */
+    .workshop-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .stage[data-viewport="desktop"] .workshop-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .workshop-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workshop-card.is-soldout {
+      background: #F8FAFC;
+      border-color: var(--border-default);
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-code {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      border-color: var(--brand-primary-border);
+    }
+
+    .badge-shift {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+
+    .badge-seats-ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .badge-seats-low {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: var(--warning-border);
+    }
+
+    .badge-soldout {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-subtitle {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .meta-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-list li {
+      display: flex;
+      gap: 6px;
+    }
+
+    .meta-label {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .demo-note-inline {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 8px 0 0;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1.5px solid transparent;
+      width: 100%;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-primary-hover);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-muted);
+    }
+
+    .btn-disabled,
+    .btn:disabled {
+      background: var(--neutral-badge-bg);
+      color: var(--neutral-badge-text);
+      border-color: var(--border-default);
+      cursor: not-allowed;
+    }
+
+    .back-link {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 8px 4px;
+      min-height: 44px;
+      color: var(--brand-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .back-link:hover {
+      color: var(--brand-primary-hover);
+    }
+
+    /* Details layout */
+    .details-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .stage[data-viewport="desktop"] .details-layout {
+      grid-template-columns: 1.65fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stage[data-viewport="desktop"] .panel {
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .summary-dl {
+      margin: 0 0 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--bg-muted);
+      font-size: 0.88rem;
+    }
+
+    .summary-row dt {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-row dd {
+      margin: 0;
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Form layout */
+    .form-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .stage[data-viewport="desktop"] .form-layout {
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .selected-workshop-banner {
+      background: var(--brand-primary-soft);
+      border: 1.5px solid var(--brand-primary-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .selected-workshop-banner .banner-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand-primary);
+      margin: 0 0 4px;
+    }
+
+    .selected-workshop-banner .banner-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 2px;
+    }
+
+    .selected-workshop-banner .banner-meta {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .form-field {
+      margin-bottom: 16px;
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 5px 0 0;
+    }
+
+    .field-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .error-summary {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      color: var(--danger-text);
+    }
+
+    .error-summary h2 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: var(--danger-text);
+    }
+
+    .error-summary p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+
+    .helper-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      align-items: center;
+    }
+
+    .helper-actions-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      width: 100%;
+    }
+
+    .mini-btn {
+      appearance: none;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--brand-primary-soft);
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+    }
+
+    /* Confirmation screen */
+    .confirmation-card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--radius-md);
+      padding: 22px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stage[data-viewport="desktop"] .confirmation-card {
+      padding: 28px 30px;
+    }
+
+    .success-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .success-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      border: 2px solid var(--success-text);
+      color: var(--success-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .protocol-box {
+      background: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .protocol-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--success-text);
+      display: block;
+    }
+
+    .protocol-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stage[data-viewport="desktop"] .action-stack {
+      flex-direction: row;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success-text);
+    }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .app-footer {
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      padding: 12px 18px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stage[data-viewport="desktop"] .app-footer {
+      padding: 14px 36px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media print {
+      .proto-toolbar, .diff-panel, .demo-banner, .action-stack, .back-link {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF;
+      }
+      .stage {
+        padding: 0;
+      }
+      .device-frame {
+        border: 0 !important;
+        box-shadow: none !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Barra de controle do protótipo (externa à interface simulada) -->
+  <header class="proto-toolbar" aria-label="Controles do protótipo interativo">
+    <div class="proto-toolbar-inner">
+      <div class="proto-brand">
+        <span class="proto-tag">Protótipo IHC N2</span>
+        <span>Inscrição em Oficinas Acadêmicas — FASEC</span>
+      </div>
+
+      <div class="proto-controls">
+        <div class="segmented-group" role="group" aria-label="Alternar visualização Mobile ou Desktop">
+          <button type="button" class="segmented-btn" id="btn-vp-mobile" aria-pressed="true">Mobile (390 px)</button>
+          <button type="button" class="segmented-btn" id="btn-vp-desktop" aria-pressed="false">Desktop (1440 px)</button>
+        </div>
+
+        <div class="segmented-group" role="group" aria-label="Alternar versão V1 ou V2 do protótipo">
+          <button type="button" class="segmented-btn" id="btn-ver-v1" aria-pressed="false">V1 (Inicial)</button>
+          <button type="button" class="segmented-btn" id="btn-ver-v2" aria-pressed="true">V2 (Melhorada)</button>
+        </div>
+
+        <button type="button" class="toolbar-btn" id="btn-toggle-diff" aria-expanded="false" aria-controls="diff-panel">
+          Comparar V1 × V2
+        </button>
+
+        <button type="button" class="toolbar-btn" id="btn-reset-flow">
+          Reiniciar fluxo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Painel explicativo das diferenças reais entre V1 e V2 -->
+  <section id="diff-panel" class="diff-panel" aria-label="Diferenças implementadas entre V1 e V2" hidden>
+    <div class="diff-panel-inner">
+      <strong>Diferenças reais implementadas entre V1 e V2 (para teste de usabilidade e demonstração):</strong>
+      <div class="diff-grid">
+        <div class="diff-card">
+          <h3>Tela 1 (Lista) e Navegação</h3>
+          <ul>
+            <li><strong>V1:</strong> Exibe data numérica (<code>10/12/2026</code>) sem dia da semana e sem barra de progresso de etapas.</li>
+            <li><strong>V2:</strong> Destaca o dia da semana (<code>Quinta-feira, 10/12/2026</code>) para facilitar a tarefa e adiciona barra de progresso de 4 etapas (H1).</li>
+          </ul>
+        </div>
+        <div class="diff-card">
+          <h3>Tela 3 (Formulário e Recuperação de Erro)</h3>
+          <ul>
+            <li><strong>V1:</strong> Sem resumo da oficina no topo do formulário e sem dica prévia de formato do e-mail; erro indica o problema sem sugestão corretiva.</li>
+            <li><strong>V2:</strong> Cartão de resumo da oficina visível no topo (reduz carga de memória), dica prévia de formato, resumo de erro acessível no topo e sugestão corretiva específica (WCAG 3.3.3).</li>
+          </ul>
+        </div>
+        <div class="diff-card">
+          <h3>Tela 4 (Confirmação)</h3>
+          <ul>
+            <li><strong>V1:</strong> Exibe protocolo e resumo básico, sem ação de cópia rápida do protocolo.</li>
+            <li><strong>V2:</strong> Adiciona botão “Copiar protocolo” com confirmação acessível (<code>aria-live="polite"</code>) e selo de status explícito.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Palco do protótipo -->
+  <div class="stage" id="proto-stage" data-viewport="mobile" data-version="v2">
+    <div class="device-frame" id="device-frame">
+      <!-- Cabeçalho da aplicação simulada -->
+      <div class="app-header">
+        <div class="app-header-top">
+          <div class="institution-block">
+            <div class="logo-mark" aria-hidden="true">FC</div>
+            <div>
+              <p class="institution-title">Portal de Oficinas — FASEC</p>
+              <p class="institution-subtitle">Semana Acadêmica de ADS • 2º Período</p>
+            </div>
+          </div>
+          <span class="badge badge-code" id="version-indicator">Versão V2</span>
+        </div>
+      </div>
+
+      <!-- Aviso explícito de dados demonstrativos -->
+      <div class="demo-banner" role="note">
+        <span aria-hidden="true">ℹ</span>
+        <span>Ambiente de protótipo: oficinas, vagas e protocolos são <strong>dados demonstrativos fictícios</strong> (sem reserva real ou atualização em tempo real).</span>
+      </div>
+
+      <!-- Barra de etapas (renderizada apenas na V2) -->
+      <nav class="stepper" id="stepper-nav" aria-label="Progresso da inscrição"></nav>
+
+      <!-- Conteúdo principal da tela ativa -->
+      <main id="main-content" class="app-main" tabindex="-1">
+        <div class="container-inner" id="screen-root"></div>
+      </main>
+
+      <footer class="app-footer">
+        <span>FASEC — Trabalho N2 de IHC (Protótipo Demonstrativo)</span>
+        <span id="footer-viewport-label">Modo: Mobile (390 × 844 px)</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Região live para anúncios de acessibilidade -->
+  <div class="sr-only" aria-live="polite" id="live-announcer"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const WORKSHOPS = [
+        {
+          id: "OFI-01",
+          title: "Design de Interfaces: Fundamentos",
+          subtitle: "Teoria e Wireframes",
+          weekday: "Quinta-feira",
+          date: "10/12/2026",
+          time: "09h–11h30",
+          shift: "Manhã",
+          room: "Laboratório 02",
+          instructor: "Prof.ª Clara Mendes",
+          availableSeats: 12,
+          totalSeats: 25,
+          soldOut: false,
+          syllabus:
+            "Introdução aos fundamentos de arquitetura da informação, hierarquia visual, grade responsiva e elaboração de wireframes de baixa fidelidade antes da prototipação digital.",
+          prerequisites:
+            "Nenhum pré-requisito obrigatório. Recomenda-se trazer caderno ou folha para rascunhos."
+        },
+        {
+          id: "OFI-02",
+          title: "Design de Interfaces na Prática",
+          subtitle: "Prototipação Mobile",
+          weekday: "Quinta-feira",
+          date: "10/12/2026",
+          time: "19h–21h30",
+          shift: "Noite",
+          room: "Laboratório 05",
+          instructor: "Prof. Rafael Duarte",
+          availableSeats: 6,
+          totalSeats: 20,
+          soldOut: false,
+          syllabus:
+            "Oficina mão na massa focada na criação de fluxos navegáveis para dispositivos móveis, validação de formulários com recuperação de erros sem perda de dados e critérios básicos de acessibilidade.",
+          prerequisites:
+            "Conhecimentos básicos de navegação web e noções iniciais de IHC."
+        },
+        {
+          id: "OFI-03",
+          title: "Acessibilidade Web na Prática",
+          subtitle: "WCAG 2.2",
+          weekday: "Sexta-feira",
+          date: "11/12/2026",
+          time: "19h–21h30",
+          shift: "Noite",
+          room: "Auditório B",
+          instructor: "Prof.ª Helena Costa",
+          availableSeats: 0,
+          totalSeats: 40,
+          soldOut: true,
+          syllabus:
+            "Aplicação prática de contraste mínimo, navegação por teclado, foco visível, identificação de erros em formulários e verificação de nomes acessíveis conforme a WCAG 2.2.",
+          prerequisites:
+            "Noções básicas de HTML e desenvolvimento web."
+        }
+      ];
+
+      const state = {
+        viewport: "mobile", // "mobile" | "desktop"
+        version: "v2",      // "v1" | "v2"
+        screen: "list",     // "list" | "details" | "form" | "confirmation"
+        searchQuery: "",
+        shiftFilter: "Todos", // "Todos" | "Manhã" | "Noite"
+        selectedWorkshopId: "OFI-02",
+        form: {
+          name: "",
+          registration: "",
+          email: "",
+          phone: ""
+        },
+        errors: {},
+        hasSubmittedInvalid: false,
+        protocol: "",
+        copiedFeedback: false
+      };
+
+      const stageEl = document.getElementById("proto-stage");
+      const screenRoot = document.getElementById("screen-root");
+      const stepperNav = document.getElementById("stepper-nav");
+      const versionIndicator = document.getElementById("version-indicator");
+      const footerViewportLabel = document.getElementById("footer-viewport-label");
+      const liveAnnouncer = document.getElementById("live-announcer");
+      const mainContent = document.getElementById("main-content");
+
+      const btnVpMobile = document.getElementById("btn-vp-mobile");
+      const btnVpDesktop = document.getElementById("btn-vp-desktop");
+      const btnVerV1 = document.getElementById("btn-ver-v1");
+      const btnVerV2 = document.getElementById("btn-ver-v2");
+      const btnToggleDiff = document.getElementById("btn-toggle-diff");
+      const diffPanel = document.getElementById("diff-panel");
+      const btnResetFlow = document.getElementById("btn-reset-flow");
+
+      function announce(message) {
+        liveAnnouncer.textContent = "";
+        window.setTimeout(function () {
+          liveAnnouncer.textContent = message;
+        }, 40);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getSelectedWorkshop() {
+        return WORKSHOPS.find(function (w) {
+          return w.id === state.selectedWorkshopId;
+        }) || WORKSHOPS[1];
+      }
+
+      function formatDateForVersion(w) {
+        if (state.version === "v2") {
+          return w.weekday + ", " + w.date;
+        }
+        return w.date;
+      }
+
+      function generateDemoProtocol(workshopId) {
+        if (workshopId === "OFI-02") {
+          return "OFI02-2026-8419";
+        }
+        return workshopId.replace("-", "") + "-2026-4210";
+      }
+
+      function validateForm() {
+        const errors = {};
+        const name = state.form.name.trim();
+        const registration = state.form.registration.trim();
+        const email = state.form.email.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        if (name.length < 3) {
+          errors.name =
+            state.version === "v2"
+              ? "Informe seu nome completo (mínimo de 3 caracteres), por exemplo: Lucas Ferreira da Silva."
+              : "Informe seu nome completo.";
+        }
+
+        if (!/^\d{5,12}$/.test(registration)) {
+          errors.registration =
+            state.version === "v2"
+              ? "Informe uma matrícula numérica válida (5 a 12 dígitos), por exemplo: 202601482."
+              : "Informe um número de matrícula válido.";
+        }
+
+        if (!email) {
+          errors.email =
+            state.version === "v2"
+              ? "Informe seu e-mail institucional. Exemplo: lucas.ferreira@aluno.fasec.edu.br."
+              : "Informe um e-mail institucional válido.";
+        } else if (!emailRegex.test(email)) {
+          errors.email =
+            state.version === "v2"
+              ? "E-mail incompleto ou inválido. Inclua o domínio completo após o @, como @aluno.fasec.edu.br."
+              : "Informe um e-mail institucional válido.";
+        }
+
+        return errors;
+      }
+
+      function renderStepper() {
+        if (state.version === "v1") {
+          stepperNav.hidden = true;
+          stepperNav.innerHTML = "";
+          return;
+        }
+
+        stepperNav.hidden = false;
+        const steps = [
+          { key: "list", num: "1", label: "Oficinas" },
+          { key: "details", num: "2", label: "Detalhes" },
+          { key: "form", num: "3", label: "Inscrição" },
+          { key: "confirmation", num: "4", label: "Confirmado" }
+        ];
+        const currentIdx = steps.findIndex(function (s) {
+          return s.key === state.screen;
+        });
+
+        stepperNav.innerHTML =
+          '<ol class="stepper-list">' +
+          steps
+            .map(function (step, idx) {
+              var cls = "stepper-item";
+              var ariaCurrent = "";
+              if (idx < currentIdx) {
+                cls += " is-done";
+              } else if (idx === currentIdx) {
+                cls += " is-active";
+                ariaCurrent = ' aria-current="step"';
+              }
+              return (
+                '<li class="' + cls + '"' + ariaCurrent + ">" +
+                '<span class="stepper-num" aria-hidden="true">' + (idx < currentIdx ? "✓" : step.num) + "</span>" +
+                "<span>" + step.label + "</span>" +
+                "</li>"
+              );
+            })
+            .join("") +
+          "</ol>";
+      }
+
+      function renderListScreen() {
+        const query = state.searchQuery.trim().toLowerCase();
+        const filtered = WORKSHOPS.filter(function (w) {
+          const matchesShift = state.shiftFilter === "Todos" || w.shift === state.shiftFilter;
+          const haystack = (
+            w.id + " " + w.title + " " + w.subtitle + " " + w.instructor + " " + w.weekday + " " + w.date + " " + w.shift
+          ).toLowerCase();
+          const matchesQuery = !query || haystack.indexOf(query) !== -1;
+          return matchesShift && matchesQuery;
+        });
+
+        const cardsHtml =
+          filtered.length === 0
+            ? '<div class="empty-state"><p><strong>Nenhuma oficina encontrada para o filtro atual.</strong></p><p>Limpe a busca ou selecione o turno “Todos” para visualizar as oficinas disponíveis.</p></div>'
+            : '<div class="workshop-grid">' +
+              filtered
+                .map(function (w) {
+                  var seatBadgeClass = w.soldOut
+                    ? "badge-soldout"
+                    : w.availableSeats <= 8
+                    ? "badge-seats-low"
+                    : "badge-seats-ok";
+                  var seatText = w.soldOut
+                    ? "Esgotada (0 de " + w.totalSeats + " vagas)"
+                    : w.availableSeats + " de " + w.totalSeats + " vagas disponíveis";
+
+                  return (
+                    '<article class="workshop-card' + (w.soldOut ? " is-soldout" : "") + '" aria-labelledby="title-' + w.id + '">' +
+                    "<div>" +
+                    '<div class="card-badges">' +
+                    '<span class="badge badge-code">' + w.id + "</span>" +
+                    '<span class="badge badge-shift">' + w.shift + " • " + w.time + "</span>" +
+                    '<span class="badge ' + seatBadgeClass + '">' + seatText + "</span>" +
+                    "</div>" +
+                    '<h2 class="card-title" id="title-' + w.id + '">' + escapeHtml(w.title) + "</h2>" +
+                    '<p class="card-subtitle">' + escapeHtml(w.subtitle) + "</p>" +
+                    '<ul class="meta-list">' +
+                    '<li><span class="meta-label">Data:</span> <span>' + escapeHtml(formatDateForVersion(w)) + "</span></li>" +
+                    '<li><span class="meta-label">Horário:</span> <span>' + escapeHtml(w.time) + " (" + escapeHtml(w.shift) + ")</span></li>" +
+                    '<li><span class="meta-label">Local:</span> <span>' + escapeHtml(w.room) + "</span></li>" +
+                    '<li><span class="meta-label">Instrutor(a):</span> <span>' + escapeHtml(w.instructor) + "</span></li>" +
+                    "</ul>" +
+                    '<p class="demo-note-inline">Disponibilidade exibida apenas para demonstração.</p>' +
+                    "</div>" +
+                    "<div>" +
+                    (w.soldOut
+                      ? '<button type="button" class="btn btn-disabled" disabled aria-disabled="true">Vagas esgotadas — inscrição indisponível</button>'
+                      : '<button type="button" class="btn btn-primary" data-action="open-details" data-workshop-id="' +
+                        w.id +
+                        '" aria-label="Ver detalhes da oficina ' +
+                        w.id +
+                        " — " +
+                        escapeHtml(w.title) +
+                        '">Ver detalhes</button>') +
+                    "</div>" +
+                    "</article>"
+                  );
+                })
+                .join("") +
+              "</div>";
+
+        screenRoot.innerHTML =
+          '<h1 class="screen-title">Oficinas Acadêmicas</h1>' +
+          '<p class="screen-lead">Compare código, tema, data, turno e vagas demonstrativas antes de iniciar sua inscrição.</p>' +
+          '<section class="filters-bar" aria-label="Busca e filtro de oficinas">' +
+          '<div class="search-group">' +
+          '<label class="field-label" for="workshop-search">Buscar oficina</label>' +
+          '<input id="workshop-search" class="text-input" type="search" value="' +
+          escapeHtml(state.searchQuery) +
+          '" placeholder="Ex.: Prototipação, OFI-02, Quinta-feira..." autocomplete="off" />' +
+          "</div>" +
+          '<div class="shift-filter-group">' +
+          '<span class="field-label" id="shift-filter-label">Filtrar por turno</span>' +
+          '<div class="chip-row" role="group" aria-labelledby="shift-filter-label">' +
+          ["Todos", "Manhã", "Noite"]
+            .map(function (shift) {
+              return (
+                '<button type="button" class="filter-chip" data-shift="' +
+                shift +
+                '" aria-pressed="' +
+                (state.shiftFilter === shift ? "true" : "false") +
+                '">' +
+                shift +
+                "</button>"
+              );
+            })
+            .join("") +
+          "</div>" +
+          "</div>" +
+          "</section>" +
+          cardsHtml;
+
+        var searchInput = document.getElementById("workshop-search");
+        if (searchInput) {
+          searchInput.addEventListener("input", function (e) {
+            state.searchQuery = e.target.value;
+            var pos = e.target.selectionStart;
+            renderScreen(false);
+            var restored = document.getElementById("workshop-search");
+            if (restored) {
+              restored.focus();
+              if (typeof pos === "number") {
+                restored.setSelectionRange(pos, pos);
+              }
+            }
+          });
+        }
+
+        screenRoot.querySelectorAll("[data-shift]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.shiftFilter = btn.getAttribute("data-shift");
+            renderScreen(false);
+            announce("Filtro de turno alterado para " + state.shiftFilter + ".");
+          });
+        });
+
+        screenRoot.querySelectorAll('[data-action="open-details"]').forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.selectedWorkshopId = btn.getAttribute("data-workshop-id");
+            state.screen = "details";
+            renderScreen(true);
+            announce("Detalhes da oficina " + state.selectedWorkshopId + " abertos.");
+          });
+        });
+      }
+
+      function renderDetailsScreen() {
+        const w = getSelectedWorkshop();
+        const seatText = w.availableSeats + " de " + w.totalSeats + " vagas disponíveis (dado demonstrativo)";
+
+        screenRoot.innerHTML =
+          '<button type="button" class="back-link" id="btn-back-list">← Voltar para a lista de oficinas</button>' +
+          '<div class="card-badges">' +
+          '<span class="badge badge-code">' + w.id + "</span>" +
+          '<span class="badge badge-shift">' + w.shift + " • " + w.time + "</span>" +
+          '<span class="badge badge-seats-low">' + seatText + "</span>" +
+          "</div>" +
+          '<h1 class="screen-title">' + escapeHtml(w.title) + "</h1>" +
+          '<p class="screen-lead">' + escapeHtml(w.subtitle) + "</p>" +
+          '<div class="details-layout">' +
+          '<section class="panel" aria-labelledby="heading-ementa">' +
+          '<h2 id="heading-ementa">Ementa e objetivos</h2>' +
+          "<p>" + escapeHtml(w.syllabus) + "</p>" +
+          "<h2>Pré-requisitos</h2>" +
+          "<p>" + escapeHtml(w.prerequisites) + "</p>" +
+          "</section>" +
+          '<aside class="panel" aria-labelledby="heading-resumo">' +
+          '<h2 id="heading-resumo">Resumo da turma</h2>' +
+          '<dl class="summary-dl">' +
+          '<div class="summary-row"><dt>Código</dt><dd>' + escapeHtml(w.id) + "</dd></div>" +
+          '<div class="summary-row"><dt>Data</dt><dd>' + escapeHtml(formatDateForVersion(w)) + "</dd></div>" +
+          '<div class="summary-row"><dt>Horário</dt><dd>' + escapeHtml(w.time) + "</dd></div>" +
+          '<div class="summary-row"><dt>Turno</dt><dd>' + escapeHtml(w.shift) + "</dd></div>" +
+          '<div class="summary-row"><dt>Local</dt><dd>' + escapeHtml(w.room) + "</dd></div>" +
+          '<div class="summary-row"><dt>Instrutor(a)</dt><dd>' + escapeHtml(w.instructor) + "</dd></div>" +
+          '<div class="summary-row"><dt>Vagas (demo)</dt><dd>' + w.availableSeats + " / " + w.totalSeats + "</dd></div>" +
+          "</dl>" +
+          '<button type="button" class="btn btn-primary" id="btn-start-form" aria-label="Iniciar inscrição na oficina ' +
+          w.id +
+          '">Iniciar inscrição</button>' +
+          '<p class="demo-note-inline">Você poderá revisar e corrigir seus dados antes de concluir.</p>' +
+          "</aside>" +
+          "</div>";
+
+        document.getElementById("btn-back-list").addEventListener("click", function () {
+          state.screen = "list";
+          renderScreen(true);
+        });
+
+        document.getElementById("btn-start-form").addEventListener("click", function () {
+          state.errors = {};
+          state.hasSubmittedInvalid = false;
+          state.screen = "form";
+          renderScreen(true);
+          announce("Formulário de inscrição para " + w.id + " aberto.");
+        });
+      }
+
+      function renderFormScreen() {
+        const w = getSelectedWorkshop();
+        const errKeys = Object.keys(state.errors);
+        const hasErrors = errKeys.length > 0;
+
+        const v2BannerHtml =
+          state.version === "v2"
+            ? '<section class="selected-workshop-banner" aria-label="Oficina selecionada">' +
+              '<p class="banner-kicker">Oficina selecionada</p>' +
+              '<p class="banner-title">' + escapeHtml(w.id + " — " + w.title) + " (" + escapeHtml(w.subtitle) + ")</p>" +
+              '<p class="banner-meta">' + escapeHtml(w.weekday + ", " + w.date + " • " + w.time + " • " + w.room) + "</p>" +
+              "</section>"
+            : "";
+
+        const errorSummaryHtml =
+          hasErrors && state.version === "v2"
+            ? '<div class="error-summary" role="alert">' +
+              "<h2>Revise os campos destacados antes de confirmar</h2>" +
+              "<p>Seus demais dados válidos foram preservados. Corrija " +
+              (errKeys.length === 1 ? "o campo indicado abaixo" : "os " + errKeys.length + " campos indicados abaixo") +
+              " e envie novamente.</p>" +
+              "</div>"
+            : "";
+
+        const emailHintHtml =
+          state.version === "v2"
+            ? '<p class="field-hint" id="hint-email">Formato esperado: nome.sobrenome@aluno.fasec.edu.br</p>'
+            : "";
+
+        const emailDescribedBy = [
+          state.version === "v2" ? "hint-email" : "",
+          state.errors.email ? "error-email" : ""
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        screenRoot.innerHTML =
+          '<button type="button" class="back-link" id="btn-back-details">← Voltar para detalhes da oficina ' +
+          escapeHtml(w.id) +
+          "</button>" +
+          '<h1 class="screen-title">Formulário de inscrição</h1>' +
+          '<p class="screen-lead">Preencha os dados demonstrativos abaixo. Os campos marcados com * são obrigatórios.</p>' +
+          v2BannerHtml +
+          '<div class="form-layout">' +
+          '<section class="panel" aria-labelledby="heading-dados">' +
+          '<h2 id="heading-dados">Dados do participante (fictícios)</h2>' +
+          '<div class="helper-actions" role="region" aria-label="Atalhos de preenchimento para demonstração">' +
+          '<span class="helper-actions-label">Atalhos para teste e demonstração (dados fictícios):</span>' +
+          '<button type="button" class="mini-btn" id="btn-fill-invalid">Preencher com e-mail inválido</button>' +
+          '<button type="button" class="mini-btn" id="btn-fill-valid">Preencher dados válidos</button>' +
+          "</div>" +
+          errorSummaryHtml +
+          '<form id="enrollment-form" novalidate>' +
+          // Nome completo
+          '<div class="form-field">' +
+          '<label class="field-label" for="input-name">Nome completo <span class="required-mark" aria-hidden="true">*</span><span class="sr-only">obrigatório</span></label>' +
+          '<input id="input-name" name="name" class="text-input" type="text" required autocomplete="name" value="' +
+          escapeHtml(state.form.name) +
+          '"' +
+          (state.errors.name ? ' aria-invalid="true" aria-describedby="error-name"' : "") +
+          " />" +
+          (state.errors.name
+            ? '<p class="field-error" id="error-name" role="alert"><span aria-hidden="true">⚠</span><span>' +
+              escapeHtml(state.errors.name) +
+              "</span></p>"
+            : "") +
+          "</div>" +
+          // Matrícula
+          '<div class="form-field">' +
+          '<label class="field-label" for="input-registration">Matrícula <span class="required-mark" aria-hidden="true">*</span><span class="sr-only">obrigatória</span></label>' +
+          '<input id="input-registration" name="registration" class="text-input" type="text" inputmode="numeric" required value="' +
+          escapeHtml(state.form.registration) +
+          '"' +
+          (state.errors.registration ? ' aria-invalid="true" aria-describedby="error-registration"' : "") +
+          " />" +
+          (state.errors.registration
+            ? '<p class="field-error" id="error-registration" role="alert"><span aria-hidden="true">⚠</span><span>' +
+              escapeHtml(state.errors.registration) +
+              "</span></p>"
+            : "") +
+          "</div>" +
+          // E-mail institucional
+          '<div class="form-field">' +
+          '<label class="field-label" for="input-email">E-mail institucional <span class="required-mark" aria-hidden="true">*</span><span class="sr-only">obrigatório</span></label>' +
+          '<input id="input-email" name="email" class="text-input" type="email" required autocomplete="email" value="' +
+          escapeHtml(state.form.email) +
+          '"' +
+          (state.errors.email ? ' aria-invalid="true"' : "") +
+          (emailDescribedBy ? ' aria-describedby="' + emailDescribedBy + '"' : "") +
+          " />" +
+          emailHintHtml +
+          (state.errors.email
+            ? '<p class="field-error" id="error-email" role="alert"><span aria-hidden="true">⚠</span><span>' +
+              escapeHtml(state.errors.email) +
+              "</span></p>"
+            : "") +
+          "</div>" +
+          // Telefone opcional
+          '<div class="form-field">' +
+          '<label class="field-label" for="input-phone">Telefone para contato <span class="optional-mark">(opcional)</span></label>' +
+          '<input id="input-phone" name="phone" class="text-input" type="tel" autocomplete="tel" value="' +
+          escapeHtml(state.form.phone) +
+          '" placeholder="(63) 99900-1234" />' +
+          "</div>" +
+          '<button type="submit" class="btn btn-primary" id="btn-submit-form">Confirmar inscrição na oficina ' +
+          escapeHtml(w.id) +
+          "</button>" +
+          "</form>" +
+          "</section>" +
+          '<aside class="panel" aria-labelledby="heading-side-summary">' +
+          '<h2 id="heading-side-summary">Resumo da inscrição</h2>' +
+          '<dl class="summary-dl">' +
+          '<div class="summary-row"><dt>Oficina</dt><dd>' + escapeHtml(w.id + " — " + w.title) + "</dd></div>" +
+          '<div class="summary-row"><dt>Tema</dt><dd>' + escapeHtml(w.subtitle) + "</dd></div>" +
+          '<div class="summary-row"><dt>Data</dt><dd>' + escapeHtml(formatDateForVersion(w)) + "</dd></div>" +
+          '<div class="summary-row"><dt>Horário</dt><dd>' + escapeHtml(w.time) + "</dd></div>" +
+          '<div class="summary-row"><dt>Local</dt><dd>' + escapeHtml(w.room) + "</dd></div>" +
+          "</dl>" +
+          '<p class="demo-note-inline">Se algum dado estiver incorreto, você poderá corrigir apenas o campo indicado sem perder as demais informações digitadas.</p>' +
+          "</aside>" +
+          "</div>";
+
+        document.getElementById("btn-back-details").addEventListener("click", function () {
+          state.screen = "details";
+          renderScreen(true);
+        });
+
+        ["name", "registration", "email", "phone"].forEach(function (field) {
+          var input = document.getElementById("input-" + field);
+          if (input) {
+            input.addEventListener("input", function (e) {
+              state.form[field] = e.target.value;
+            });
+          }
+        });
+
+        document.getElementById("btn-fill-invalid").addEventListener("click", function () {
+          state.form = {
+            name: "Lucas Ferreira da Silva",
+            registration: "202601482",
+            email: "lucas.ferreira@aluno",
+            phone: "(63) 99900-1234"
+          };
+          state.errors = {};
+          renderScreen(false);
+          document.getElementById("btn-submit-form").focus();
+          announce("Dados fictícios preenchidos com e-mail incompleto para teste de validação.");
+        });
+
+        document.getElementById("btn-fill-valid").addEventListener("click", function () {
+          state.form = {
+            name: "Lucas Ferreira da Silva",
+            registration: "202601482",
+            email: "lucas.ferreira@aluno.fasec.edu.br",
+            phone: "(63) 99900-1234"
+          };
+          state.errors = {};
+          renderScreen(false);
+          document.getElementById("btn-submit-form").focus();
+          announce("Dados fictícios válidos preenchidos.");
+        });
+
+        document.getElementById("enrollment-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const errors = validateForm();
+          const errorFields = Object.keys(errors);
+
+          if (errorFields.length > 0) {
+            state.errors = errors;
+            state.hasSubmittedInvalid = true;
+            renderScreen(false);
+            var firstInvalidId = "input-" + errorFields[0];
+            var firstInvalidEl = document.getElementById(firstInvalidId);
+            if (firstInvalidEl) {
+              firstInvalidEl.focus();
+            }
+            announce("Foram encontrados erros no formulário. Foco movido para o primeiro campo inválido.");
+            return;
+          }
+
+          state.errors = {};
+          state.protocol = generateDemoProtocol(w.id);
+          state.copiedFeedback = false;
+          state.screen = "confirmation";
+          renderScreen(true);
+          announce("Inscrição confirmada em modo demonstração. Protocolo " + state.protocol + ".");
+        });
+      }
+
+      function renderConfirmationScreen() {
+        const w = getSelectedWorkshop();
+        const copyBtnHtml =
+          state.version === "v2"
+            ? '<button type="button" class="mini-btn" id="btn-copy-protocol">Copiar protocolo</button>'
+            : "";
+
+        screenRoot.innerHTML =
+          '<section class="confirmation-card" aria-labelledby="heading-confirmed">' +
+          '<div class="success-header">' +
+          '<div class="success-icon" aria-hidden="true">✓</div>' +
+          "<div>" +
+          '<h1 class="screen-title" id="heading-confirmed">Inscrição confirmada</h1>' +
+          '<p class="screen-lead" style="margin-bottom:0;">Sua inscrição demonstrativa foi registrada com sucesso. Guarde o número de protocolo abaixo.</p>' +
+          "</div>" +
+          "</div>" +
+          '<div class="protocol-box">' +
+          "<div>" +
+          '<span class="protocol-label">Protocolo demonstrativo</span>' +
+          '<span class="protocol-code" id="protocol-value">' + escapeHtml(state.protocol) + "</span>" +
+          "</div>" +
+          copyBtnHtml +
+          "</div>" +
+          '<div id="copy-feedback" class="status-toast" aria-live="polite">' +
+          (state.copiedFeedback ? "Protocolo copiado para a área de transferência." : "") +
+          "</div>" +
+          '<dl class="summary-dl">' +
+          '<div class="summary-row"><dt>Participante (demo)</dt><dd>' + escapeHtml(state.form.name) + "</dd></div>" +
+          '<div class="summary-row"><dt>Matrícula (demo)</dt><dd>' + escapeHtml(state.form.registration) + "</dd></div>" +
+          '<div class="summary-row"><dt>E-mail confirmado</dt><dd>' + escapeHtml(state.form.email) + "</dd></div>" +
+          '<div class="summary-row"><dt>Oficina</dt><dd>' + escapeHtml(w.id + " — " + w.title) + "</dd></div>" +
+          '<div class="summary-row"><dt>Data</dt><dd>' + escapeHtml(w.weekday + ", " + w.date) + "</dd></div>" +
+          '<div class="summary-row"><dt>Horário</dt><dd>' + escapeHtml(w.time + " (" + w.shift + ")") + "</dd></div>" +
+          '<div class="summary-row"><dt>Local</dt><dd>' + escapeHtml(w.room) + "</dd></div>" +
+          '<div class="summary-row"><dt>Instrutor(a)</dt><dd>' + escapeHtml(w.instructor) + "</dd></div>" +
+          "</dl>" +
+          '<p class="demo-note-inline">Aviso: este comprovante é gerado apenas para demonstração acadêmica de IHC e não representa reserva real em sistema institucional.</p>' +
+          '<div class="action-stack">' +
+          '<button type="button" class="btn btn-primary" id="btn-print">Imprimir comprovante</button>' +
+          '<button type="button" class="btn btn-secondary" id="btn-back-home">Voltar para oficinas</button>' +
+          "</div>" +
+          "</section>";
+
+        var btnCopy = document.getElementById("btn-copy-protocol");
+        if (btnCopy) {
+          btnCopy.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(state.protocol).catch(function () {});
+            }
+            state.copiedFeedback = true;
+            var fb = document.getElementById("copy-feedback");
+            if (fb) {
+              fb.textContent = "Protocolo " + state.protocol + " copiado.";
+            }
+            announce("Protocolo copiado.");
+          });
+        }
+
+        document.getElementById("btn-print").addEventListener("click", function () {
+          window.print();
+        });
+
+        document.getElementById("btn-back-home").addEventListener("click", function () {
+          state.screen = "list";
+          renderScreen(true);
+        });
+      }
+
+      function renderScreen(moveFocusToMain) {
+        stageEl.setAttribute("data-viewport", state.viewport);
+        stageEl.setAttribute("data-version", state.version);
+
+        btnVpMobile.setAttribute("aria-pressed", state.viewport === "mobile" ? "true" : "false");
+        btnVpDesktop.setAttribute("aria-pressed", state.viewport === "desktop" ? "true" : "false");
+        btnVerV1.setAttribute("aria-pressed", state.version === "v1" ? "true" : "false");
+        btnVerV2.setAttribute("aria-pressed", state.version === "v2" ? "true" : "false");
+
+        versionIndicator.textContent = state.version === "v1" ? "Versão V1 (Inicial)" : "Versão V2 (Melhorada)";
+        footerViewportLabel.textContent =
+          state.viewport === "mobile" ? "Modo: Mobile (390 × 844 px)" : "Modo: Desktop (1440 × 900 px)";
+
+        renderStepper();
+
+        if (state.screen === "list") {
+          renderListScreen();
+        } else if (state.screen === "details") {
+          renderDetailsScreen();
+        } else if (state.screen === "form") {
+          renderFormScreen();
+        } else if (state.screen === "confirmation") {
+          renderConfirmationScreen();
+        }
+
+        if (moveFocusToMain && mainContent) {
+          mainContent.focus();
+        }
+      }
+
+      btnVpMobile.addEventListener("click", function () {
+        state.viewport = "mobile";
+        renderScreen(false);
+        announce("Visualização alterada para Mobile 390 pixels.");
+      });
+
+      btnVpDesktop.addEventListener("click", function () {
+        state.viewport = "desktop";
+        renderScreen(false);
+        announce("Visualização alterada para Desktop 1440 pixels.");
+      });
+
+      btnVerV1.addEventListener("click", function () {
+        state.version = "v1";
+        if (state.hasSubmittedInvalid && state.screen === "form") {
+          state.errors = validateForm();
+        }
+        renderScreen(false);
+        announce("Versão alterada para V1 inicial.");
+      });
+
+      btnVerV2.addEventListener("click", function () {
+        state.version = "v2";
+        if (state.hasSubmittedInvalid && state.screen === "form") {
+          state.errors = validateForm();
+        }
+        renderScreen(false);
+        announce("Versão alterada para V2 melhorada.");
+      });
+
+      btnToggleDiff.addEventListener("click", function () {
+        var isHidden = diffPanel.hidden;
+        diffPanel.hidden = !isHidden;
+        btnToggleDiff.setAttribute("aria-expanded", isHidden ? "true" : "false");
+      });
+
+      btnResetFlow.addEventListener("click", function () {
+        state.screen = "list";
+        state.searchQuery = "";
+        state.shiftFilter = "Todos";
+        state.selectedWorkshopId = "OFI-02";
+        state.form = { name: "", registration: "", email: "", phone: "" };
+        state.errors = {};
+        state.hasSubmittedInvalid = false;
+        state.protocol = "";
+        state.copiedFeedback = false;
+        renderScreen(true);
+        announce("Fluxo reiniciado para a lista de oficinas.");
+      });
+
+      renderScreen(false);
+    })();
+  </script>
+</body>
+</html>
